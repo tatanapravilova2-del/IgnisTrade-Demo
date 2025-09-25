@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>IgnisTrade — Demo Skeleton</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Minimal demo flow: configurator, catalog, cart, checkout.">
+<meta name="robots" content="noindex,nofollow">
+<style>
+:root{
+  --bg:#0b0f14;--panel:#121722;--panel2:#151c28;--ink:#e9eef6;--mut:#9fb1c5;--line:#263244;
+  --gold:#d4af37;--accent:#77d0ff;--ok:#12b886;--danger:#ff6b6b;--r:12px
+}
+*{box-sizing:border-box} html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+a{color:inherit;text-decoration:none} img{max-width:100%;display:block}
+.container{width:min(1100px,92%);margin:0 auto}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r)}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);cursor:pointer}
+.btn.primary{background:var(--gold);border:none;color:#141414}
+.small{color:var(--mut)} h1,h2,h3{line-height:1.2;margin:.25em 0 .45em}
+section{padding:48px 0}
+
+/* Header */
+.header{position:sticky;top:0;z-index:10;background:rgba(9,12,18,.7);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;padding:10px 0}
+.menu{display:flex;gap:8px;align-items:center}
+.menu a{padding:8px 10px;border-radius:8px;color:var(--mut)}
+.menu a.active,.menu a:hover{background:#141c28;color:#fff}
+.lang{display:flex;gap:6px}
+.lang button{background:#1a1f29;color:#e8eef6;border:1px solid #2a3242;border-radius:8px;padding:6px 9px;cursor:pointer}
+.lang button:hover{background:var(--gold);color:#151515;border-color:var(--gold)}
+
+/* Hero (no images) */
+.hero .box{border:1px dashed var(--line);border-radius:12px;padding:24px;background:#0f141d}
+.kpis{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.kpi{border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:#0e141c}
+
+/* Configurator */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:900px){.grid2{grid-template-columns:1fr}}
+.stage{padding:10px}
+.stage-inner{position:relative;height:420px;display:grid;place-items:center;overflow:hidden;border:1px dashed var(--line);border-radius:10px}
+.canvas-wrap{position:relative;width:300px;height:420px}
+.lighter{position:absolute;inset:0}
+.lighter .base{position:absolute;inset:0;border-radius:20px;background:var(--col,#0f141a);box-shadow:inset 0 0 0 2px rgba(255,255,255,.06)}
+.lighter .cap{position:absolute;left:0;right:0;top:0;height:64px;border-radius:20px 20px 8px 8px;background:#3a4553}
+.print-area{position:absolute;left:48px;right:48px;top:86px;bottom:90px;border:1px dashed rgba(255,255,255,.18);border-radius:8px;pointer-events:none}
+.overlay{position:absolute;left:48px;right:48px;top:86px;bottom:90px;transform:translateZ(1px);pointer-events:none}
+.dragger{position:absolute;inset:0;cursor:move;pointer-events:auto}
+.handle{position:absolute;width:12px;height:12px;border-radius:50%;background:var(--gold);right:-6px;bottom:-6px}
+.rot{position:absolute;left:50%;top:-20px;transform:translateX(-50%);width:30px;height:30px;border-radius:50%;background:#0f1722;border:1px solid var(--line);display:grid;place-items:center;cursor:grab;pointer-events:auto}
+
+label{display:block;margin:8px 0 6px;color:var(--mut)}
+input,select,textarea{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:#0f1520;color:#e8eef6}
+input[type="color"]{padding:2px;height:38px}
+input:focus,select:focus,textarea:focus{outline:none;border-color:#3a8bff;box-shadow:0 0 0 3px rgba(58,139,255,.12)}
+
+/* Catalog (placeholders) */
+.catalog{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+@media(max-width:980px){.catalog{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:700px){.catalog{grid-template-columns:repeat(2,1fr)}}
+.ph{height:120px;background:#101621;border:1px dashed var(--line);border-radius:8px}
+.item .meta{padding:10px}
+
+/* Tables / checkout */
+.table{width:100%;border-collapse:collapse}
+.table th,.table td{padding:10px;border-bottom:1px solid var(--line);text-align:left}
+.rowR{display:flex;justify-content:flex-end;gap:8px;margin-top:10px}
+.checkout{display:grid;grid-template-columns:1.2fr .8fr;gap:14px}
+@media(max-width:900px){.checkout{grid-template-columns:1fr}}
+.summary .line{display:flex;justify-content:space-between;margin:6px 0}
+.summary .total{font-weight:900;color:var(--gold)}
+
+footer{padding:26px 0;color:#7f92a7;text-align:center;border-top:1px solid var(--line);margin-top:28px}
+</style>
+</head>
+<body>
+<header class="header">
+  <div class="container nav">
+    <div><b>IgnisTrade</b> <span class="small">Demo</span></div>
+    <nav class="menu">
+      <a class="active" href="#home" data-i18n="navHome">Home</a>
+      <a href="#model" data-i18n="navModel">Configurator</a>
+      <a href="#catalog" data-i18n="navCatalog">Catalog</a>
+      <a href="#cart" data-i18n="navCart">Cart</a>
+      <a href="#checkout" data-i18n="navCheckout">Checkout</a>
+      <div class="lang">
+        <button onclick="setLang('en')">EN</button>
+        <button onclick="setLang('tr')">TR</button>
+        <button onclick="setLang('ru')">RU</button>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<main id="home">
+  <!-- HERO (empty content, just CTA) -->
+  <section id="homeSec">
+    <div class="container">
+      <div class="card hero box">
+        <h1 data-i18n="heroTitle">Demo skeleton — minimal clickable flow</h1>
+        <p class="small" data-i18n="heroTxt">No images, no heavy content. Click through to test: configurator → cart → checkout.</p>
+        <div class="kpis">
+          <div class="kpi">PNG/JPG/SVG</div><div class="kpi">Drag/Scale/Rotate</div><div class="kpi">LocalStorage</div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <a class="btn primary" href="#model" data-i18n="btnOpenConfigurator">Open configurator</a>
+          <a class="btn" href="#catalog" data-i18n="btnOpenCatalog">Open catalog</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONFIGURATOR (kept minimal) -->
+  <section id="model" style="display:none">
+    <div class="container">
+      <h2 data-i18n="modelTitle">Configurator — Model A (placeholder)</h2>
+      <div class="grid2">
+        <!-- Stage -->
+        <div class="card stage">
+          <div class="stage-inner">
+            <div class="canvas-wrap">
+              <div id="lighter" class="lighter" style="--col:#10161d;">
+                <div class="base"></div><div class="cap"></div>
+                <div class="print-area"></div>
+                <div class="overlay" id="overlay">
+                  <canvas id="designCanvas" width="204" height="284" style="position:absolute;left:0;top:0"></canvas>
+                  <div id="drag" class="dragger" title="Drag"></div>
+                  <div id="rot" class="rot" title="Rotate">⟲</div>
+                  <div class="handle" id="handle" title="Scale"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- Controls -->
+        <div class="card" style="padding:12px">
+          <label data-i18n="bodyColor">Body color</label>
+          <input id="color" type="color" value="#10161d">
+          <label data-i18n="quantity">Quantity</label>
+          <input id="qty" type="number" min="50" step="50" value="100">
+          <label data-i18n="upload">Upload design (PNG/JPG/SVG)</label>
+          <input id="file" type="file" accept=".png,.jpg,.jpeg,.svg">
+          <label data-i18n="textOpt">Add text (optional)</label>
+          <input id="text" placeholder="Brand / slogan">
+          <div style="display:flex;gap:8px;margin-top:8px">
+            <button class="btn primary" id="btnAddToCart" data-i18n="addToCart">Add to Cart</button>
+            <a class="btn" href="#cart" data-i18n="viewCart">View Cart</a>
+          </div>
+          <p class="small" style="margin-top:8px"><span data-i18n="basePrice">Base price</span>: <b id="basePrice">$0.22</b> | <span data-i18n="subtotal">Subtotal</span>: <b id="subtotal">$0.00</b></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CATALOG (placeholders only) -->
+  <section id="catalog" style="display:none">
+    <div class="container">
+      <h2 data-i18n="catalogTitle">Catalog (placeholders)</h2>
+      <div class="catalog">
+        <!-- 8 empty items -->
+        <div class="card item"><div class="ph"></div><div class="meta"><b>Item A</b><div class="small">$0.22</div><button class="btn" onclick="location.hash='#model'">Configure</button></div></div>
+        <div class="card item"><div class="ph"></div><div class="meta"><b>Item B</b><div class="small">$0.24</div><button class="btn" onclick="location.hash='#model'">Configure</button></div></div>
+        <div class="card item"><div class="ph"></div><div class="meta"><b>Item C</b><div class="small">$0.28</div><button class="btn" onclick="location.hash='#model'">Configure</button></div></div>
+        <div class="card item"><div class="ph"></div><div class="meta"><b>Item D</b><div class="small">$0.26</div><button class="btn" onclick="location.hash='#model'">Configure</button></div></div>
+        <div class="card item"><div class="ph"></div><div class="meta"><b>Item E</b><div class="small">$0.23</div><button class="btn" onclick="location.hash='#model'">Configure</button></div></div>
+        <div class="card item"><div class="ph"></div><div class="meta"><b>Item F</b><div class="small">$0.25</div><button class="btn" onclick="location.hash='#model'">Configure</button></div></div>
+        <div class="card item"><div class="ph"></div><div class="meta"><b>Item G</b><div class="small">$0.21</div><button class="btn" onclick="location.hash='#model'">Configure</button></div></div>
+        <div class="card item"><div class="ph"></div><div class="meta"><b>Item H</b><div class="small">$0.27</div><button class="btn" onclick="location.hash='#model'">Configure</button></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CART -->
+  <section id="cart" style="display:none">
+    <div class="container">
+      <h2 data-i18n="cartTitle">Your Cart</h2>
+      <div class="card" style="padding:10px">
+        <table class="table">
+          <thead><tr>
+            <th data-i18n="thItem">Item</th><th data-i18n="thQty">Qty</th><th data-i18n="thPrice">Price</th><th data-i18n="thTotal">Total</th><th></th>
+          </tr></thead>
+          <tbody id="cartBody"></tbody>
+        </table>
+        <div class="rowR">
+          <a class="btn" href="#catalog" data-i18n="continueShopping">Continue shopping</a>
+          <a class="btn primary" href="#checkout" data-i18n="proceedCheckout">Proceed to Checkout</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CHECKOUT -->
+  <section id="checkout" style="display:none">
+    <div class="container">
+      <h2 data-i18n="checkoutTitle">Checkout</h2>
+      <div class="checkout">
+        <!-- form -->
+        <form id="checkoutForm" class="card" style="padding:12px">
+          <h3 data-i18n="billingDetails">Billing & Shipping</h3>
+          <label data-i18n="fullName">Full name</label><input id="fullName" required>
+          <label>Email</label><input id="email" type="email" required>
+          <label data-i18n="phone">Phone</label><input id="phone" required>
+          <label data-i18n="address">Address</label><input id="address" required>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+            <div><label data-i18n="city">City</label><input id="city" required></div>
+            <div><label data-i18n="postal">Postal code</label><input id="postal" required></div>
+          </div>
+          <label data-i18n="country">Country</label><input id="country" value="Turkey">
+          <h3 style="margin-top:8px" data-i18n="shippingMethod">Shipping</h3>
+          <label><input type="radio" name="ship" value="std" checked> <span data-i18n="shipStd">Standard (3–5 days)</span></label><br>
+          <label><input type="radio" name="ship" value="exp"> <span data-i18n="shipExp">Express (1–2 days)</span></label>
+          <h3 style="margin-top:8px" data-i18n="paymentMethod">Payment</h3>
+          <label><input type="radio" name="pay" value="paytr" checked> PayTR (demo)</label><br>
+          <label><input type="radio" name="pay" value="wire"> <span data-i18n="bankTransfer">Bank transfer</span></label>
+          <div style="margin-top:10px"><button class="btn primary" type="submit" data-i18n="placeOrder">Place Order</button></div>
+          <p id="orderMsg" class="small" style="display:none;color:var(--ok)" data-i18n="orderPlaced">Order placed (demo).</p>
+        </form>
+        <!-- summary -->
+        <aside class="card summary" style="padding:12px">
+          <h3 data-i18n="orderSummary">Order Summary</h3>
+          <div id="summaryItems" class="small"></div>
+          <hr style="border:0;border-top:1px solid var(--line)">
+          <div class="line"><span data-i18n="summarySubtotal">Subtotal</span><b id="sumSubtotal">$0.00</b></div>
+          <div class="line"><span data-i18n="summaryVat">VAT</span><b id="sumVAT">$0.00</b></div>
+          <div class="line total"><span data-i18n="summaryTotal">Total</span><b id="sumTotal">$0.00</b></div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- THANK YOU -->
+  <section id="thankyou" style="display:none">
+    <div class="container">
+      <div class="card" style="padding:14px;text-align:center">
+        <h2 data-i18n="thanksTitle">Thank you!</h2>
+        <p class="small" data-i18n="thanksNote">This is a demo confirmation page.</p>
+        <a class="btn primary" href="#home" data-i18n="backHome">Back to Home</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>© <span id="year"></span> IgnisTrade Demo</footer>
+
+<script>
+/* ===== i18n (EN/TR/RU) ===== */
+const i18n = {
+  en:{navHome:"Home",navModel:"Configurator",navCatalog:"Catalog",navCart:"Cart",navCheckout:"Checkout",
+      heroTitle:"Demo skeleton — minimal clickable flow",heroTxt:"No images, no heavy content. Click through to test: configurator → cart → checkout.",
+      btnOpenConfigurator:"Open configurator",btnOpenCatalog:"Open catalog",
+      modelTitle:"Configurator — Model A (placeholder)",bodyColor:"Body color",quantity:"Quantity",upload:"Upload design (PNG/JPG/SVG)",textOpt:"Add text (optional)",
+      addToCart:"Add to Cart",viewCart:"View Cart",basePrice:"Base price",subtotal:"Subtotal",
+      catalogTitle:"Catalog (placeholders)",
+      cartTitle:"Your Cart",thItem:"Item",thQty:"Qty",thPrice:"Price",thTotal:"Total",continueShopping:"Continue shopping",proceedCheckout:"Proceed to Checkout",
+      checkoutTitle:"Checkout",billingDetails:"Billing & Shipping",fullName:"Full name",phone:"Phone",address:"Address",city:"City",postal:"Postal code",country:"Country",
+      shippingMethod:"Shipping",shipStd:"Standard (3–5 days)",shipExp:"Express (1–2 days)",paymentMethod:"Payment",bankTransfer:"Bank transfer",placeOrder:"Place Order",orderPlaced:"Order placed (demo).",
+      orderSummary:"Order Summary",summarySubtotal:"Subtotal",summaryVat:"VAT",summaryTotal:"Total",
+      thanksTitle:"Thank you!",thanksNote:"This is a demo confirmation page.",backHome:"Back to Home"},
+  tr:{navHome:"Ana Sayfa",navModel:"Yapılandırıcı",navCatalog:"Katalog",navCart:"Sepet",navCheckout:"Ödeme",
+      heroTitle:"Demo iskelet — tıklanabilir minimal akış",heroTxt:"Görsel yok, ağır içerik yok. Yapılandırıcı → sepet → ödeme akışını deneyin.",
+      btnOpenConfigurator:"Yapılandırıcıyı aç",btnOpenCatalog:"Kataloğu aç",
+      modelTitle:"Yapılandırıcı — Model A (placeholder)",bodyColor:"Gövde rengi",quantity:"Adet",upload:"Tasarım yükle (PNG/JPG/SVG)",textOpt:"Metin ekle (ops.)",
+      addToCart:"Sepete Ekle",viewCart:"Sepeti Gör",basePrice:"Birim fiyat",subtotal:"Ara toplam",
+      catalogTitle:"Katalog (placeholder)",
+      cartTitle:"Sepetiniz",thItem:"Ürün",thQty:"Adet",thPrice:"Fiyat",thTotal:"Toplam",continueShopping:"Alışverişe devam",proceedCheckout:"Ödemeye geç",
+      checkoutTitle:"Ödeme",billingDetails:"Fatura & Teslimat",fullName:"Ad Soyad",phone:"Telefon",address:"Adres",city:"Şehir",postal:"Posta kodu",country:"Ülke",
+      shippingMethod:"Kargo",shipStd:"Standart (3–5 gün)",shipExp:"Ekspres (1–2 gün)",paymentMethod:"Ödeme",bankTransfer:"Havale/EFT",placeOrder:"Siparişi Ver",orderPlaced:"Sipariş oluşturuldu (demo).",
+      orderSummary:"Sipariş Özeti",summarySubtotal:"Ara toplam",summaryVat:"KDV",summaryTotal:"Genel toplam",
+      thanksTitle:"Teşekkürler!",thanksNote:"Bu bir demo onay sayfasıdır.",backHome:"Ana sayfa"},
+  ru:{navHome:"Главная",navModel:"Конфигуратор",navCatalog:"Каталог",navCart:"Корзина",navCheckout:"Оформление",
+      heroTitle:"Демо-скелет — минимальный кликабельный флоу",heroTxt:"Без картинок и тяжёлого контента. Пройдите: конфигуратор → корзина → оформление.",
+      btnOpenConfigurator:"Открыть конфигуратор",btnOpenCatalog:"Открыть каталог",
+      modelTitle:"Конфигуратор — Модель A (заглушка)",bodyColor:"Цвет корпуса",quantity:"Количество",upload:"Загрузить дизайн (PNG/JPG/SVG)",textOpt:"Текст (опц.)",
+      addToCart:"В корзину",viewCart:"Корзина",basePrice:"Базовая цена",subtotal:"Сумма",
+      catalogTitle:"Каталог (заглушки)",
+      cartTitle:"Ваша корзина",thItem:"Товар",thQty:"Кол-во",thPrice:"Цена",thTotal:"Итого",continueShopping:"Продолжить покупки",proceedCheckout:"Перейти к оплате",
+      checkoutTitle:"Оформление",billingDetails:"Плательщик и доставка",fullName:"Полное имя",phone:"Телефон",address:"Адрес",city:"Город",postal:"Индекс",country:"Страна",
+      shippingMethod:"Доставка",shipStd:"Стандарт (3–5 дней)",shipExp:"Экспресс (1–2 дня)",paymentMethod:"Оплата",bankTransfer:"Банковский перевод",placeOrder:"Оформить заказ",orderPlaced:"Заказ оформлен (демо).",
+      orderSummary:"Итог",summarySubtotal:"Сумма",summaryVat:"НДС",summaryTotal:"Всего",
+      thanksTitle:"Спасибо!",thanksNote:"Это демонстрационная страница подтверждения.",backHome:"На главную"}
+};
+function setLang(lang='en'){
+  document.querySelectorAll('[data-i18n]').forEach(el=>{
+    const key=el.getAttribute('data-i18n');
+    if(i18n[lang] && i18n[lang][key]) el.textContent=i18n[lang][key];
+  });
+  localStorage.setItem('demo_lang', lang);
+}
+setLang(localStorage.getItem('demo_lang')||'en');
+
+/* ===== helpers & state ===== */
+const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
+const LS={get:k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+document.getElementById('year').textContent=new Date().getFullYear();
+let cart=LS.get('sk_cart')||[];
+const pricing={base:0.22, vat:20};
+
+/* ===== configurator (light) ===== */
+const lighter=$('#lighter'), designCanvas=$('#designCanvas'), dctx=designCanvas.getContext('2d');
+let designImg=null, textVal='';
+let state={x:0,y:0,scale:1,rot:0};
+
+function drawDesign(){
+  dctx.clearRect(0,0,designCanvas.width,designCanvas.height);
+  dctx.save();
+  dctx.translate(designCanvas.width/2+state.x, designCanvas.height/2+state.y);
+  dctx.rotate(state.rot*Math.PI/180);
+  dctx.scale(state.scale, state.scale);
+  if(designImg){
+    const iw=designImg.width, ih=designImg.height;
+    const s=Math.min(designCanvas.width/iw,designCanvas.height/ih)*0.9;
+    dctx.drawImage(designImg, -iw*s/2, -ih*s/2, iw*s, ih*s);
+  }
+  if(textVal){
+    dctx.fillStyle="#fff"; dctx.textAlign="center"; dctx.textBaseline="middle";
+    dctx.font="bold 24px system-ui,Arial"; dctx.fillText(textVal,0,0);
+  }
+  dctx.restore();
+}
+function clearDesign(){ designImg=null; textVal=''; state={x:0,y:0,scale:1,rot:0}; drawDesign(); }
+
+(function dragScaleRotate(){
+  const drag=$('#drag'), handle=$('#handle'), rot=$('#rot'); let mode=null, sx=0, sy=0, sr=0, ss=1;
+  function onDown(e,m){ mode=m; sx=(e.clientX||e.touches?.[0].clientX); sy=(e.clientY||e.touches?.[0].clientY); sr=state.rot; ss=state.scale;
+    document.addEventListener('mousemove',onMove); document.addEventListener('touchmove',onMove,{passive:false});
+    document.addEventListener('mouseup',onUp); document.addEventListener('touchend',onUp); }
+  function onMove(e){ if(!mode)return; e.preventDefault(); const x=(e.clientX||e.touches?.[0].clientX)-sx; const y=(e.clientY||e.touches?.[0].clientY)-sy;
+    if(mode==='drag'){ state.x+=x; state.y+=y; sx+=x; sy+=y; }
+    if(mode==='scale'){ state.scale=Math.max(.2, ss + (x+y)/300); }
+    if(mode==='rot'){ state.rot=sr + x/2; }
+    drawDesign();
+  }
+  function onUp(){ mode=null; document.removeEventListener('mousemove',onMove); document.removeEventListener('touchmove',onMove); document.removeEventListener('mouseup',onUp); document.removeEventListener('touchend',onUp); }
+  drag.addEventListener('mousedown',e=>onDown(e,'drag')); drag.addEventListener('touchstart',e=>onDown(e,'drag'),{passive:true});
+  handle.addEventListener('mousedown',e=>onDown(e,'scale')); handle.addEventListener('touchstart',e=>onDown(e,'scale'),{passive:true});
+  rot.addEventListener('mousedown',e=>onDown(e,'rot')); rot.addEventListener('touchstart',e=>onDown(e,'rot'),{passive:true});
+})();
+
+document.getElementById('color').addEventListener('input',e=>{ lighter.style.setProperty('--col', e.target.value); });
+document.getElementById('qty').addEventListener('input',updateSubtotal);
+document.getElementById('file').addEventListener('change',async e=>{
+  const f=e.target.files[0]; if(!f) return;
+  const type=f.type.toLowerCase();
+  if(type.includes('svg')){ const txt=await f.text(); const blob=new Blob([txt],{type:'image/svg+xml'}); const url=URL.createObjectURL(blob);
+    const img=new Image(); img.onload=()=>{ designImg=img; drawDesign(); URL.revokeObjectURL(url); }; img.src=url;
+  }else if(type.includes('png')||type.includes('jpeg')||type.includes('jpg')){
+    const url=URL.createObjectURL(f); const img=new Image(); img.onload=()=>{ designImg=img; drawDesign(); URL.revokeObjectURL(url); }; img.src=url;
+  }else{ alert('Use PNG/JPG/SVG for this demo.'); }
+});
+document.getElementById('text').addEventListener('input',e=>{ textVal=e.target.value; drawDesign(); });
+
+function calcTotals(qty){ const sub=qty*pricing.base, vat=sub*(pricing.vat/100); return {sub,vat,total:sub+vat}; }
+function updateSubtotal(){ const qty=+($('#qty').value||0); const {total}=calcTotals(qty); document.getElementById('basePrice').textContent='$'+pricing.base.toFixed(2); document.getElementById('subtotal').textContent='$'+total.toFixed(2); }
+updateSubtotal();
+
+document.getElementById('btnAddToCart').addEventListener('click',()=>{
+  const qty=+($('#qty').value||0); if(qty<=0){alert('Set quantity'); return;}
+  const preview = (()=>{
+    const c=document.createElement('canvas'); c.width=300; c.height=420; const ctx=c.getContext('2d');
+    ctx.fillStyle=getComputedStyle(lighter).getPropertyValue('--col').trim(); ctx.fillRect(0,0,300,420);
+    ctx.fillStyle='#3a4553'; ctx.fillRect(0,0,300,64);
+    ctx.drawImage(designCanvas, 48, 86, 204, 284);
+    return c.toDataURL('image/png');
+  })();
+  cart.unshift({id:'modelA',name:'Model A',qty,price:pricing.base,preview});
+  LS.set('sk_cart',cart); renderCart(); location.hash='#cart';
+});
+
+/* ===== cart & checkout ===== */
+function renderCart(){
+  const body=$('#cartBody'); if(!body) return;
+  body.innerHTML='';
+  if(cart.length===0){ body.innerHTML=`<tr><td colspan="5" class="small">Empty.</td></tr>`; updateSummary(); return; }
+  cart.forEach((it,idx)=>{
+    const tr=document.createElement('tr');
+    tr.innerHTML=`
+      <td><div style="display:flex;gap:8px;align-items:center">
+            <div style="width:42px;height:58px;border:1px solid var(--line);border-radius:6px;background:#0f1520"></div>
+            <div><b>${it.name}</b></div>
+          </div></td>
+      <td><input type="number" min="1" step="1" value="${it.qty}" data-idx="${idx}" style="width:70px;background:#0f1520;border:1px solid var(--line;border-radius:8px;color:#e8eef6"></td>
+      <td>$${it.price.toFixed(2)}</td>
+      <td>$${(it.qty*it.price).toFixed(2)}</td>
+      <td><button class="btn" data-idx="${idx}" data-act="rm">✕</button></td>`;
+    body.appendChild(tr);
+  });
+  body.querySelectorAll('input[type="number"]').forEach(inp=>inp.addEventListener('input',e=>{
+    const i=+e.target.getAttribute('data-idx'), v=Math.max(1, +e.target.value||1); cart[i].qty=v; LS.set('sk_cart',cart); renderCart();
+  }));
+  body.querySelectorAll('button[data-act="rm"]').forEach(btn=>btn.addEventListener('click',e=>{
+    const i=+e.currentTarget.getAttribute('data-idx'); cart.splice(i,1); LS.set('sk_cart',cart); renderCart();
+  }));
+  updateSummary();
+}
+function updateSummary(){
+  const summary=$('#summaryItems'); if(!summary) return;
+  summary.innerHTML='';
+  let subtotal=0;
+  cart.forEach(it=>{ subtotal+=it.qty*it.price; const d=document.createElement('div'); d.textContent=`${it.name} × ${it.qty}`; summary.appendChild(d); });
+  const vat=subtotal*(pricing.vat/100), total=subtotal+vat;
+  $('#sumSubtotal').textContent='$'+subtotal.toFixed(2);
+  $('#sumVAT').textContent='$'+vat.toFixed(2);
+  $('#sumTotal').textContent='$'+total.toFixed(2);
+}
+renderCart();
+
+document.getElementById('checkoutForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  if(cart.length===0){ alert('Cart is empty'); return; }
+  const order={ when:new Date().toISOString(), items:cart, name:$('#fullName').value, email:$('#email').value };
+  LS.set('sk_last_order', order);
+  document.getElementById('orderMsg').style.display='block';
+  setTimeout(()=>{ cart=[]; LS.set('sk_cart',cart); renderCart(); location.hash='#thankyou'; }, 600);
+});
+
+/* ===== router ===== */
+function setActive(hash){
+  $$('.menu a').forEach(a=>a.classList.toggle('active', a.getAttribute('href')===hash));
+  const ids=['homeSec','model','catalog','cart','checkout','thankyou'];
+  ids.forEach(id=>{ const sec=document.getElementById(id)||document.querySelector('#'+id); if(!sec) return; sec.style.display=('#'+id===hash || (hash==''&&id==='homeSec'))?'':'none'; });
+}
+window.addEventListener('hashchange',()=>setActive(location.hash||'#home'));
+setActive(location.hash||'#home');
+</script>
+</body>
+</html>
